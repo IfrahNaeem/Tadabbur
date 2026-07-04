@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #F5F0E8;
+  --foreground: #1B2A4A;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: "Amiri Quran";
+  src: url("/fonts/AmiriQuran.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .font-arabic {
+    font-family: var(--font-arabic), "Noto Naskh Arabic", serif;
+  }
+
+  .font-quran {
+    font-family: "Amiri Quran", var(--font-quran), var(--font-arabic), "Scheherazade New",
+      "Noto Naskh Arabic", serif;
+  }
+
+  .arabic-quran {
+    font-family: "Amiri Quran", var(--font-quran), var(--font-arabic), "Scheherazade New",
+      "Noto Naskh Arabic", serif;
+    font-size: 26px;
+    line-height: 2.8;
+    direction: rtl;
+    text-align: right;
+    letter-spacing: 0;
+    word-spacing: 8px;
+    color: #1b2a4a;
+  }
+
+  .arabic-quran-large {
+    font-family: "Amiri Quran", var(--font-quran), var(--font-arabic), "Scheherazade New",
+      "Noto Naskh Arabic", serif;
+    font-size: 32px;
+    line-height: 3;
+    direction: rtl;
+    text-align: center;
+    word-spacing: 10px;
+    color: #c9a84c;
+  }
+
+  .urdu-text {
+    font-family: var(--font-urdu), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+    direction: rtl;
+    line-height: 2.2;
+    font-size: 18px;
+  }
+
+  .urdu-nastaliq {
+    font-family: var(--font-urdu), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+    font-size: 20px;
+    line-height: 2.8;
+    direction: rtl;
+    text-align: right;
+    color: #2c2c2c;
+  }
+
+  .ayah-end-marker {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: #c9a84c;
+    font-size: 0.82em;
+    margin-inline-start: 0.35em;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .ayah-end-num {
+    font-family: "Amiri Quran", var(--font-quran), serif;
+    font-weight: 400;
+  }
+
+  .emoji-flag {
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+    font-style: normal;
+  }
+}
