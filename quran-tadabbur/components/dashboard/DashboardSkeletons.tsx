@@ -12,8 +12,9 @@ export function WelcomeHeaderSkeleton() {
       <SectionSkeleton className="h-9 w-64" />
       <SectionSkeleton className="h-5 w-80" />
       <SectionSkeleton className="h-5 w-72" />
-      <div className="flex gap-4 pt-2">
-        <SectionSkeleton className="h-8 w-32 rounded-full" />
+      <div className="flex flex-wrap gap-3 pt-2">
+        <SectionSkeleton className="h-8 w-40 rounded-full" />
+        <SectionSkeleton className="h-8 w-36 rounded-full" />
         <SectionSkeleton className="h-8 w-40 rounded-full" />
       </div>
     </div>
@@ -43,6 +44,10 @@ export function ReadingPlanSkeleton() {
 
 export function DailyIbadahSkeleton() {
   return <SectionSkeleton className="h-48 w-full rounded-2xl" />;
+}
+
+export function DailyWirdSkeleton() {
+  return <SectionSkeleton className="h-56 w-full rounded-2xl" />;
 }
 
 export function RecentActivitySkeleton() {

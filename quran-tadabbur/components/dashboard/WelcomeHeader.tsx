@@ -1,6 +1,6 @@
 "use client";
 
-import { Flame, Shield } from "lucide-react";
+import { BookOpen, Flame, Shield } from "lucide-react";
 import type { User } from "@/types";
 
 interface WelcomeHeaderProps {
@@ -8,6 +8,8 @@ interface WelcomeHeaderProps {
   englishDate: string;
   hijriDate: string;
   greeting: string;
+  prayerStreak: number;
+  readingStreak: number;
 }
 
 export default function WelcomeHeader({
@@ -15,6 +17,8 @@ export default function WelcomeHeader({
   englishDate,
   hijriDate,
   greeting,
+  prayerStreak,
+  readingStreak,
 }: WelcomeHeaderProps) {
   return (
     <header className="space-y-2">
@@ -29,11 +33,18 @@ export default function WelcomeHeader({
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 pt-3">
+      <div className="flex flex-wrap items-center gap-3 pt-3">
         <div className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-4 py-2">
           <Flame className="h-5 w-5 text-gold" />
           <span className="text-sm font-semibold text-navy">
-            {profile.streak} day streak
+            {readingStreak} day reading streak
+          </span>
+        </div>
+
+        <div className="inline-flex items-center gap-2 rounded-full bg-navy/10 px-4 py-2">
+          <BookOpen className="h-4 w-4 text-navy" />
+          <span className="text-sm font-semibold text-navy">
+            {prayerStreak} day prayer streak
           </span>
         </div>
 

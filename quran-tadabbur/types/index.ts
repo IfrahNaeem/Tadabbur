@@ -515,6 +515,90 @@ export type QazaDebt = {
   updated_at: string;
 };
 
+export type ReadingType = "physical" | "digital" | "both";
+export type SurahTrackFrequency = "daily" | "weekly" | "friday";
+
+export type PhysicalReadingLog = {
+  id: string;
+  user_id: string;
+  surah_num: number;
+  surah_name: string;
+  from_ayah: number;
+  to_ayah: number;
+  total_ayahs_read: number;
+  read_date: string;
+  reading_type: ReadingType;
+  notes: string | null;
+  created_at: string;
+};
+
+export type PhysicalReadingLogInsert = {
+  id?: string;
+  user_id: string;
+  surah_num: number;
+  surah_name: string;
+  from_ayah: number;
+  to_ayah: number;
+  total_ayahs_read: number;
+  read_date?: string;
+  reading_type?: ReadingType;
+  notes?: string | null;
+  created_at?: string;
+};
+
+export type DailySurahTracker = {
+  id: string;
+  user_id: string;
+  surah_num: number;
+  surah_name: string;
+  surah_arabic: string;
+  track_date: string;
+  is_completed: boolean;
+  frequency: SurahTrackFrequency;
+  completed_at: string | null;
+  streak: number;
+  created_at: string;
+};
+
+export type DailySurahTrackerInsert = {
+  id?: string;
+  user_id: string;
+  surah_num: number;
+  surah_name: string;
+  surah_arabic: string;
+  track_date?: string;
+  is_completed?: boolean;
+  frequency?: SurahTrackFrequency;
+  completed_at?: string | null;
+  streak?: number;
+  created_at?: string;
+};
+
+export type SurahStreak = {
+  id: string;
+  user_id: string;
+  surah_num: number;
+  surah_name: string;
+  current_streak: number;
+  best_streak: number;
+  total_completions: number;
+  last_completed: string | null;
+  updated_at: string;
+};
+
+export type QuranReadingProgress = {
+  id: string;
+  user_id: string;
+  total_ayahs_read: number;
+  total_surahs_completed: number;
+  reading_streak: number;
+  best_streak: number;
+  last_read_date: string | null;
+  last_surah: number | null;
+  last_ayah: number | null;
+  updated_at: string;
+};
+
 // ---------------------------------------------------------------------------
 // Supabase Database schema (for typed client)
 // ---------------------------------------------------------------------------
@@ -665,6 +749,51 @@ export type Database = {
           updated_at?: string;
         };
         Update: Partial<QazaDebt>;
+        Relationships: [];
+      };
+      physical_reading_log: {
+        Row: PhysicalReadingLog;
+        Insert: PhysicalReadingLogInsert;
+        Update: Partial<PhysicalReadingLogInsert>;
+        Relationships: [];
+      };
+      daily_surah_tracker: {
+        Row: DailySurahTracker;
+        Insert: DailySurahTrackerInsert;
+        Update: Partial<DailySurahTrackerInsert>;
+        Relationships: [];
+      };
+      surah_streaks: {
+        Row: SurahStreak;
+        Insert: {
+          id?: string;
+          user_id: string;
+          surah_num: number;
+          surah_name: string;
+          current_streak?: number;
+          best_streak?: number;
+          total_completions?: number;
+          last_completed?: string | null;
+          updated_at?: string;
+        };
+        Update: Partial<SurahStreak>;
+        Relationships: [];
+      };
+      quran_reading_progress: {
+        Row: QuranReadingProgress;
+        Insert: {
+          id?: string;
+          user_id: string;
+          total_ayahs_read?: number;
+          total_surahs_completed?: number;
+          reading_streak?: number;
+          best_streak?: number;
+          last_read_date?: string | null;
+          last_surah?: number | null;
+          last_ayah?: number | null;
+          updated_at?: string;
+        };
+        Update: Partial<QuranReadingProgress>;
         Relationships: [];
       };
     };

@@ -3,12 +3,14 @@ import { Suspense } from "react";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import DailyVerseCard from "@/components/dashboard/DailyVerseCard";
 import DailyIbadahWidget from "@/components/dashboard/DailyIbadahWidget";
+import DailyWirdWidget from "@/components/dashboard/DailyWirdWidget";
 import ReadingPlanProgress from "@/components/dashboard/ReadingPlanProgress";
 import RecentActivity from "@/components/dashboard/RecentActivity";
 import {
   WelcomeHeaderSkeleton,
   DailyVerseSkeleton,
   DailyIbadahSkeleton,
+  DailyWirdSkeleton,
   ReadingPlanSkeleton,
   RecentActivitySkeleton,
 } from "@/components/dashboard/DashboardSkeletons";
@@ -32,7 +34,14 @@ import {
   getVerseReadCount,
 } from "@/lib/supabase/queries";
 import { ensureDailyTasbeeh } from "@/lib/supabase/tasbeehQueries";
-import { ensureTodayPrayers } from "@/lib/supabase/namazQueries";
+import { ensureTodayPrayers, getPrayerHistory30Days, getNamazStats } from "@/lib/supabase/namazQueries";
+import {
+  ensureReadingProgress,
+  getDailySurahTrackerForDate,
+  getTodayReadingLogs,
+} from "@/lib/supabase/readingQueries";
+import { getAllSurahs } from "@/lib/alquran";
+import { todayDateString } from "@/lib/reading";
 import type { User } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -74,8 +83,15 @@ async function requireProfile(userId: string): Promise<User> {
 
 async function WelcomeSection() {
   const userId = await requireUserId();
+  const supabase = await createServerSupabaseClient();
   const profile = await requireProfile(userId);
   const now = new Date();
+
+  const [history, readingProgress] = await Promise.all([
+    getPrayerHistory30Days(supabase, userId),
+    ensureReadingProgress(supabase, userId),
+  ]);
+  const namazStats = await getNamazStats(supabase, userId, history);
 
   return (
     <WelcomeHeader
@@ -83,6 +99,8 @@ async function WelcomeSection() {
       greeting={getTimeGreeting(profile.name, now)}
       englishDate={formatEnglishDate(now)}
       hijriDate={formatHijriDate(now)}
+      prayerStreak={namazStats.currentStreak}
+      readingStreak={readingProgress.reading_streak}
     />
   );
 }
@@ -106,6 +124,29 @@ async function DailyVerseSection() {
       arabicText={ayahData.text}
       translation={ayahData.translation}
       reflectedToday={reflectedToday}
+    />
+  );
+}
+
+async function DailyWirdSection() {
+  const userId = await requireUserId();
+  const supabase = await createServerSupabaseClient();
+  const today = todayDateString();
+
+  const [surahs, todayTracker, todayLogs] = await Promise.all([
+    getAllSurahs(),
+    getDailySurahTrackerForDate(supabase, userId, today),
+    getTodayReadingLogs(supabase, userId, today),
+  ]);
+
+  const todayAyahs = todayLogs.reduce((sum, log) => sum + log.total_ayahs_read, 0);
+
+  return (
+    <DailyWirdWidget
+      userId={userId}
+      surahs={surahs}
+      todayTracker={todayTracker}
+      todayAyahs={todayAyahs}
     />
   );
 }
@@ -209,6 +250,10 @@ export default function DashboardPage() {
 
       <Suspense fallback={<DailyIbadahSkeleton />}>
         <DailyIbadahSection />
+      </Suspense>
+
+      <Suspense fallback={<DailyWirdSkeleton />}>
+        <DailyWirdSection />
       </Suspense>
 
       <Suspense fallback={<ReadingPlanSkeleton />}>

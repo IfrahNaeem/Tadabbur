@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
-  BookOpen,
   Flame,
   LogOut,
   Menu,
@@ -19,9 +18,8 @@ import type { User as UserProfile } from "@/types";
 const NAV_LINKS = [
   { href: "/dashboard", label: "Home" },
   { href: "/surah", label: "Quran" },
-  { href: "/search", label: "Search" },
-  { href: "/vocabulary", label: "Vocabulary" },
-  { href: "/journal", label: "My Journal" },
+  { href: "/reading", label: "📖 Reading" },
+  { href: "/journal", label: "Journal" },
   { href: "/progress", label: "Progress" },
   { href: "/community", label: "Community" },
 ] as const;
@@ -135,7 +133,7 @@ export default function Navbar({ bannerOffset = 0 }: NavbarProps) {
     );
 
   const journalLabel =
-    journalCount > 0 ? `My Journal (${journalCount})` : "My Journal";
+    journalCount > 0 ? `Journal (${journalCount})` : "Journal";
 
   return (
     <>
@@ -146,7 +144,6 @@ export default function Navbar({ bannerOffset = 0 }: NavbarProps) {
         <div className="h-full max-w-[1600px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <BookOpen className="h-6 w-6 text-gold" aria-hidden />
             <span className="text-xl font-bold leading-none">
               <span className="text-white">Quran </span>
               <span className="text-gold">Tadabbur</span>
