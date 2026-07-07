@@ -9,7 +9,6 @@ import {
   daysUntilFriday,
   formatReadingDate,
   formatShortTime,
-  getTrackedSurahMeta,
   isFriday,
   showReadingCelebration,
   todayDateString,

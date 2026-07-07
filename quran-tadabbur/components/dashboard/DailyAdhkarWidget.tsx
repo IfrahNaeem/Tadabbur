@@ -75,9 +75,7 @@ export default function DailyAdhkarWidget({
                 {evening.completed}/{evening.total}
               </span>
             </span>
-            <span className="text-xs text-navy-light">
-              {evening.done ? "done" : evening.completed > 0 ? "in progress" : "pending"}
-            </span>
+            <span className="text-xs text-gold-dark">🔥{eveningStreak}</span>
           </div>
           <ProgressBar value={evening.completed} max={evening.total} />
         </div>

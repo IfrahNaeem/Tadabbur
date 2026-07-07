@@ -6,7 +6,6 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { getAyah } from "@/lib/alquran";
 import type { Surah } from "@/types";
-import { cn } from "@/lib/utils";
 
 type SurahPickerProps = {
   open: boolean;

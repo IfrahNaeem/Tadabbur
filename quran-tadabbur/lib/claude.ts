@@ -3,7 +3,6 @@ import type { CrossReference, CrossReferenceConnectionType, TadabburNote } from 
 import {
   getDefaultWordData,
   type WordFamilyEntry,
-  type WordGrammaticalInfo,
   type WordMeaningsData,
   type WordOccurrenceRef,
 } from "@/lib/wordMeanings";
