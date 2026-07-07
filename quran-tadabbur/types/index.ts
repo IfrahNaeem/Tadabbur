@@ -599,6 +599,78 @@ export type QuranReadingProgress = {
   updated_at: string;
 };
 
+export type DuaCategory = "morning" | "evening" | "sleep" | "waking" | "general";
+
+export type Dua = {
+  id: string;
+  title: string;
+  title_urdu: string | null;
+  arabic: string;
+  transliteration: string | null;
+  translation_english: string | null;
+  translation_urdu: string | null;
+  category: DuaCategory;
+  order_num: number;
+  repeat_count: number;
+  source: string | null;
+  source_urdu: string | null;
+  benefits: string | null;
+  benefits_urdu: string | null;
+  audio_url: string | null;
+  created_at: string;
+};
+
+export type DuaProgress = {
+  id: string;
+  user_id: string;
+  dua_id: string;
+  date: string;
+  completed: boolean;
+  current_count: number;
+  completed_at: string | null;
+  created_at: string;
+};
+
+export type DuaProgressInsert = {
+  id?: string;
+  user_id: string;
+  dua_id: string;
+  date?: string;
+  completed?: boolean;
+  current_count?: number;
+  completed_at?: string | null;
+  created_at?: string;
+};
+
+export type AdhkarCompletion = {
+  id: string;
+  user_id: string;
+  date: string;
+  morning_completed: boolean;
+  evening_completed: boolean;
+  morning_completed_at: string | null;
+  evening_completed_at: string | null;
+  created_at: string;
+};
+
+export type AdhkarStreaks = {
+  id: string;
+  user_id: string;
+  morning_current_streak: number;
+  morning_best_streak: number;
+  evening_current_streak: number;
+  evening_best_streak: number;
+  total_morning_completions: number;
+  total_evening_completions: number;
+  last_morning_date: string | null;
+  last_evening_date: string | null;
+  updated_at: string;
+};
+
+export type DuaWithProgress = Dua & {
+  progress: DuaProgress | null;
+};
+
 // ---------------------------------------------------------------------------
 // Supabase Database schema (for typed client)
 // ---------------------------------------------------------------------------
@@ -794,6 +866,54 @@ export type Database = {
           updated_at?: string;
         };
         Update: Partial<QuranReadingProgress>;
+        Relationships: [];
+      };
+      duas: {
+        Row: Dua;
+        Insert: Omit<Dua, "id" | "created_at"> & {
+          id?: string;
+          created_at?: string;
+        };
+        Update: Partial<Dua>;
+        Relationships: [];
+      };
+      dua_progress: {
+        Row: DuaProgress;
+        Insert: DuaProgressInsert;
+        Update: Partial<DuaProgressInsert>;
+        Relationships: [];
+      };
+      adhkar_completion: {
+        Row: AdhkarCompletion;
+        Insert: {
+          id?: string;
+          user_id: string;
+          date?: string;
+          morning_completed?: boolean;
+          evening_completed?: boolean;
+          morning_completed_at?: string | null;
+          evening_completed_at?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<AdhkarCompletion>;
+        Relationships: [];
+      };
+      adhkar_streaks: {
+        Row: AdhkarStreaks;
+        Insert: {
+          id?: string;
+          user_id: string;
+          morning_current_streak?: number;
+          morning_best_streak?: number;
+          evening_current_streak?: number;
+          evening_best_streak?: number;
+          total_morning_completions?: number;
+          total_evening_completions?: number;
+          last_morning_date?: string | null;
+          last_evening_date?: string | null;
+          updated_at?: string;
+        };
+        Update: Partial<AdhkarStreaks>;
         Relationships: [];
       };
     };

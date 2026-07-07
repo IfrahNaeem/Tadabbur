@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import DailyVerseCard from "@/components/dashboard/DailyVerseCard";
+import DailyAdhkarWidget from "@/components/dashboard/DailyAdhkarWidget";
 import DailyIbadahWidget from "@/components/dashboard/DailyIbadahWidget";
 import DailyWirdWidget from "@/components/dashboard/DailyWirdWidget";
 import ReadingPlanProgress from "@/components/dashboard/ReadingPlanProgress";
@@ -10,6 +11,7 @@ import {
   WelcomeHeaderSkeleton,
   DailyVerseSkeleton,
   DailyIbadahSkeleton,
+  DailyAdhkarSkeleton,
   DailyWirdSkeleton,
   ReadingPlanSkeleton,
   RecentActivitySkeleton,
@@ -34,6 +36,7 @@ import {
   getVerseReadCount,
 } from "@/lib/supabase/queries";
 import { ensureDailyTasbeeh } from "@/lib/supabase/tasbeehQueries";
+import { getAdhkarSummary } from "@/lib/supabase/duaQueries";
 import { ensureTodayPrayers, getPrayerHistory30Days, getNamazStats } from "@/lib/supabase/namazQueries";
 import {
   ensureReadingProgress,
@@ -151,6 +154,21 @@ async function DailyWirdSection() {
   );
 }
 
+async function DailyAdhkarSection() {
+  const userId = await requireUserId();
+  const supabase = await createServerSupabaseClient();
+  const summary = await getAdhkarSummary(supabase, userId);
+
+  return (
+    <DailyAdhkarWidget
+      morning={summary.morning}
+      evening={summary.evening}
+      morningStreak={summary.streaks.morning_current_streak}
+      eveningStreak={summary.streaks.evening_current_streak}
+    />
+  );
+}
+
 async function DailyIbadahSection() {
   const userId = await requireUserId();
   const supabase = await createServerSupabaseClient();
@@ -246,6 +264,10 @@ export default function DashboardPage() {
 
       <Suspense fallback={<DailyVerseSkeleton />}>
         <DailyVerseSection />
+      </Suspense>
+
+      <Suspense fallback={<DailyAdhkarSkeleton />}>
+        <DailyAdhkarSection />
       </Suspense>
 
       <Suspense fallback={<DailyIbadahSkeleton />}>

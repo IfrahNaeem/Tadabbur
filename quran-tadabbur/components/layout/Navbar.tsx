@@ -18,6 +18,7 @@ import type { User as UserProfile } from "@/types";
 const NAV_LINKS = [
   { href: "/dashboard", label: "Home" },
   { href: "/surah", label: "Quran" },
+  { href: "/adhkar", label: "Adhkar" },
   { href: "/reading", label: "📖 Reading" },
   { href: "/journal", label: "Journal" },
   { href: "/progress", label: "Progress" },

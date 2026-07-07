@@ -42,6 +42,10 @@ export function ReadingPlanSkeleton() {
   );
 }
 
+export function DailyAdhkarSkeleton() {
+  return <SectionSkeleton className="h-44 w-full rounded-2xl" />;
+}
+
 export function DailyIbadahSkeleton() {
   return <SectionSkeleton className="h-48 w-full rounded-2xl" />;
 }

@@ -275,6 +275,27 @@ export async function isWordSaved(
 }
 
 // ---------------------------------------------------------------------------
+// Adhkar / Duas
+// ---------------------------------------------------------------------------
+
+export {
+  getDuasByCategory,
+  getTodaysDuasWithProgress,
+  incrementDuaCount,
+  setDuaCount,
+  markDuaComplete,
+  toggleDuaComplete,
+  markAllCategoryComplete,
+  refreshAdhkarCompletion,
+  getAdhkarCompletion,
+  getAdhkarSummary,
+  ensureAdhkarStreaks,
+  getAdhkarHistoryMonth,
+  computeMonthlyConsistency,
+  type AdhkarDayHistory,
+} from "./supabase/duaQueries";
+
+// ---------------------------------------------------------------------------
 // Tasbeeh
 // ---------------------------------------------------------------------------
 
