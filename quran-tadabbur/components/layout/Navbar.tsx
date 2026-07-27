@@ -226,6 +226,14 @@ export default function Navbar({ bannerOffset = 0 }: NavbarProps) {
                           Progress
                         </Link>
                       </DropdownMenu.Item>
+                      <DropdownMenu.Item asChild>
+                        <Link
+                          href="/settings"
+                          className="block px-3 py-2 text-sm text-cream rounded-lg hover:bg-navy-light outline-none cursor-pointer"
+                        >
+                          Settings
+                        </Link>
+                      </DropdownMenu.Item>
                       <DropdownMenu.Separator className="h-px bg-gold/20 my-1" />
                       <DropdownMenu.Item
                         className="px-3 py-2 text-sm text-cream rounded-lg hover:bg-navy-light outline-none cursor-pointer"
@@ -329,6 +337,13 @@ export default function Navbar({ bannerOffset = 0 }: NavbarProps) {
                     </p>
                   </div>
                 </div>
+                <Link
+                  href="/settings"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex w-full items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-cream border border-gold/30 rounded-lg hover:bg-navy-light transition-colors"
+                >
+                  Settings
+                </Link>
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}

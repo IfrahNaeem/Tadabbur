@@ -5,6 +5,11 @@
 :root {
   --background: #F5F0E8;
   --foreground: #1B2A4A;
+  --font-quran-stack: "Amiri Quran", var(--font-quran), var(--font-arabic),
+    "Scheherazade New", "Noto Naskh Arabic", "Arabic Typesetting",
+    "Traditional Arabic", "Simplified Arabic", serif;
+  --font-urdu-stack: var(--font-urdu), "Noto Nastaliq Urdu",
+    "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
 }
 
 body {
@@ -27,17 +32,21 @@ body {
   }
 
   .font-arabic {
-    font-family: var(--font-arabic), "Noto Naskh Arabic", serif;
+    font-family: "Amiri Quran", var(--font-arabic), var(--font-quran),
+      "Noto Naskh Arabic", "Arabic Typesetting", "Traditional Arabic",
+      "Simplified Arabic", "Arial Unicode MS", serif;
   }
 
   .font-quran {
-    font-family: "Amiri Quran", var(--font-quran), var(--font-arabic), "Scheherazade New",
-      "Noto Naskh Arabic", serif;
+    font-family: "Amiri Quran", var(--font-quran), var(--font-arabic),
+      "Scheherazade New", "Noto Naskh Arabic", "Arabic Typesetting",
+      "Traditional Arabic", "Simplified Arabic", serif;
   }
 
   .arabic-quran {
-    font-family: "Amiri Quran", var(--font-quran), var(--font-arabic), "Scheherazade New",
-      "Noto Naskh Arabic", serif;
+    font-family: "Amiri Quran", var(--font-quran), var(--font-arabic),
+      "Scheherazade New", "Noto Naskh Arabic", "Arabic Typesetting",
+      "Traditional Arabic", serif;
     font-size: 26px;
     line-height: 2.8;
     direction: rtl;
@@ -48,8 +57,9 @@ body {
   }
 
   .arabic-quran-large {
-    font-family: "Amiri Quran", var(--font-quran), var(--font-arabic), "Scheherazade New",
-      "Noto Naskh Arabic", serif;
+    font-family: "Amiri Quran", var(--font-quran), var(--font-arabic),
+      "Scheherazade New", "Noto Naskh Arabic", "Arabic Typesetting",
+      "Traditional Arabic", serif;
     font-size: 32px;
     line-height: 3;
     direction: rtl;
@@ -59,14 +69,16 @@ body {
   }
 
   .urdu-text {
-    font-family: var(--font-urdu), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+    font-family: var(--font-urdu), "Noto Nastaliq Urdu",
+      "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
     direction: rtl;
     line-height: 2.2;
     font-size: 18px;
   }
 
   .urdu-nastaliq {
-    font-family: var(--font-urdu), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+    font-family: var(--font-urdu), "Noto Nastaliq Urdu",
+      "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
     font-size: 20px;
     line-height: 2.8;
     direction: rtl;

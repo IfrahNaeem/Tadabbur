@@ -160,8 +160,8 @@ export default function CrossReference({
             return {
               ...ref,
               surahName: nameMap.get(ref.related_surah) ?? `Surah ${ref.related_surah}`,
-              arabicSnippet: firstArabicWords(ayah.text),
-              translationLine: firstTranslationLine(ayah.translation),
+              arabicSnippet: firstArabicWords(ayah.arabic),
+              translationLine: firstTranslationLine(ayah.english),
             } satisfies EnrichedReference;
           } catch {
             return {

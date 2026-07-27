@@ -167,9 +167,9 @@ const VerseReader = forwardRef<VerseReaderHandle, VerseReaderProps>(
       getAyahTransliteration(surahNum, ayahNum),
     ])
       .then(([ayah, surah, translit]) => {
-        setArabicText(ayah.text);
-        setTranslation(ayah.translation);
-        setUrduTranslation(ayah.urdu_translation);
+        setArabicText(ayah.arabic);
+        setTranslation(ayah.english);
+        setUrduTranslation(ayah.urdu);
         setTransliteration(translit);
         setJuz(ayah.juz);
         setSurahNameAr(surah.name);

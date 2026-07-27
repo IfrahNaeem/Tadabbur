@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
 import { getWeeklyTadabburReport } from "@/lib/claude";
-import { handleRouteError, requireAuth } from "@/lib/api/auth";
+import { handleRouteError, requireAuth, requireClaudeKey } from "@/lib/api/auth";
 import {
   claudeRateLimitResponse,
   reserveClaudeQuota,
 } from "@/lib/api/rateLimit";
 import {
   getNotesFromLast7Days,
-  getUserProfile,
   saveWeeklyReport,
 } from "@/lib/supabase/queries";
 
@@ -15,6 +14,9 @@ const ENDPOINT = "weekly-report";
 const MIN_NOTES = 3;
 
 export async function GET() {
+  const claudeGuard = requireClaudeKey();
+  if (claudeGuard) return claudeGuard;
+
   const auth = await requireAuth();
   if (!auth.ok) return auth.response;
 
@@ -36,8 +38,7 @@ export async function GET() {
       return claudeRateLimitResponse(quota);
     }
 
-    const profile = await getUserProfile(supabase, user.id);
-    const report = await getWeeklyTadabburReport(notes, profile.name);
+    const report = await getWeeklyTadabburReport(notes);
 
     const saved = await saveWeeklyReport(supabase, {
       user_id: user.id,

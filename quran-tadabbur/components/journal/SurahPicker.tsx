@@ -62,7 +62,7 @@ export default function SurahPicker({
 
     getAyah(selectedSurah.number, ayahNum)
       .then((ayah) => {
-        if (!cancelled) setPreviewArabic(ayah.text);
+        if (!cancelled) setPreviewArabic(ayah.arabic);
       })
       .catch(() => {
         if (!cancelled) setPreviewArabic("");
@@ -90,8 +90,8 @@ export default function SurahPicker({
       onStartReflecting({
         surahNum: selectedSurah.number,
         ayahNum,
-        translation: ayah.translation,
-        urduTranslation: ayah.urdu_translation,
+        translation: ayah.english,
+        urduTranslation: ayah.urdu,
       });
       onOpenChange(false);
     } finally {

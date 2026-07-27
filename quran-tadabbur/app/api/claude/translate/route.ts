@@ -4,7 +4,9 @@ import {
   handleRouteError,
   jsonError,
   requireAuth,
+  requireClaudeKey,
 } from "@/lib/api/auth";
+import { sanitizeUserContent, MAX_NOTE_LENGTH } from "@/lib/sanitize";
 import {
   claudeRateLimitResponse,
   reserveClaudeQuota,
@@ -15,6 +17,9 @@ export const maxDuration = 60;
 const ENDPOINT = "translate";
 
 export async function POST(request: Request) {
+  const claudeGuard = requireClaudeKey();
+  if (claudeGuard) return claudeGuard;
+
   const auth = await requireAuth();
   if (!auth.ok) return auth.response;
 
@@ -32,6 +37,10 @@ export async function POST(request: Request) {
       return jsonError("Text cannot be empty", 400);
     }
 
+    if (text.length > MAX_NOTE_LENGTH) {
+      return jsonError(`Text must be ${MAX_NOTE_LENGTH} characters or fewer`, 400);
+    }
+
     const validLangs = ["urdu", "english"];
     if (!validLangs.includes(from) || !validLangs.includes(to)) {
       return jsonError("from and to must be 'urdu' or 'english'", 400);
@@ -47,7 +56,7 @@ export async function POST(request: Request) {
     }
 
     const translation = await translateReflectionText(
-      text.trim(),
+      sanitizeUserContent(text),
       from as "urdu" | "english",
       to as "urdu" | "english"
     );

@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quran Tadabbur
+
+A Next.js 14 app for deep Quranic reflection — word-by-word study, personal journaling, community sharing, prayer tracking, and Quran reading progress.
+
+---
+
+## ⚠️ Security Notice
+
+All API keys visible in earlier development logs have been **rotated**. The values in any previous conversations or screenshots are no longer valid.
+
+**Rules for contributors:**
+- Never commit `.env`, `.env.local`, or any file containing real credentials
+- Never hardcode API keys, tokens, or secrets as string literals anywhere in the codebase
+- `ANTHROPIC_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are **server-only** — they must never appear in client components or carry the `NEXT_PUBLIC_` prefix
+- All Supabase tables have Row Level Security (RLS) enabled
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### 1. Environment variables
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in your values — see `.env.example` for the full list.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. Supabase setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run the migration files in order from `supabase/migrations/` in your Supabase SQL Editor.
 
-## Learn More
+### 3. Run development server
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cd quran-tadabbur
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open [http://localhost:3001](http://localhost:3001).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Environment Variables
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Variable | Public? | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | ✅ Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ Yes (RLS enforced) | Browser Supabase client |
+| `SUPABASE_SERVICE_ROLE_KEY` | ❌ Server only | Admin DB access in API routes |
+| `ANTHROPIC_API_KEY` | ❌ Server only | Claude AI features |
+| `NEXT_PUBLIC_APP_URL` | ✅ Yes | OAuth redirects and OG tags |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 14 App Router
+- **Database:** Supabase (PostgreSQL + Auth + RLS)
+- **AI:** Anthropic Claude (server-side only via API routes)
+- **Styling:** Tailwind CSS
+- **Deployment:** Vercel
+
+---
+
+## Deploying to Vercel
+
+Add all environment variables from `.env.example` in the Vercel dashboard under **Settings → Environment Variables**. Do not commit `.env.local`.

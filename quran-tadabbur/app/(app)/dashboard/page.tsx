@@ -124,8 +124,8 @@ async function DailyVerseSection() {
       surah={surah}
       ayah={ayah}
       surahName={surahData.englishName}
-      arabicText={ayahData.text}
-      translation={ayahData.translation}
+      arabicText={ayahData.arabic}
+      translation={ayahData.english}
       reflectedToday={reflectedToday}
     />
   );

@@ -15,7 +15,6 @@ import {
   createBrowserSupabaseClient,
   getCommunityFeed,
   getUserHeartedPostIds,
-  togglePostHeart,
 } from "@/lib/supabase";
 import { COMMUNITY_TAG_FILTERS } from "@/lib/community";
 import {
@@ -71,14 +70,15 @@ export default function CommunityFeed({
 
   const [filter, setFilter] = useState<FilterId>("all");
   const [languageFilter, setLanguageFilter] = useState<LanguageFilter>("all");
-  const [posts, setPosts] = useState(initialPosts);
+  // Merge hearted state into each post so components don't need a separate set
+  const [posts, setPosts] = useState<CommunityFeedPost[]>(() => {
+    const hearted = new Set(initialHeartedIds);
+    return initialPosts.map((p) => ({ ...p, hearted: hearted.has(p.id) }));
+  });
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingMore, setLoadingMore] = useState(false);
   const [reflectingCount, setReflectingCount] = useState(initialReflectingCount);
-  const [heartedIds, setHeartedIds] = useState<Set<string>>(
-    () => new Set(initialHeartedIds)
-  );
   const [heartLoadingId, setHeartLoadingId] = useState<string | null>(null);
   const [pendingPosts, setPendingPosts] = useState<CommunityFeedPost[]>([]);
   const [newPostIds, setNewPostIds] = useState<Set<string>>(new Set());
@@ -100,23 +100,19 @@ export default function CommunityFeed({
     setLoadingMore(true);
     try {
       const tag = filter === "all" ? undefined : filter;
-      const nextPage = page + 1;
-      const result = await getCommunityFeed(nextPage, tag, supabase);
+      const result = await getCommunityFeed(page + 1, tag, supabase);
 
-      setPosts((prev) => mergePosts(prev, result.posts));
-      setPage(result.page);
-      setHasMore(result.hasMore);
-
-      const hearted = await getUserHeartedPostIds(
+      const heartedIds = await getUserHeartedPostIds(
         userId,
         result.posts.map((p) => p.id),
         supabase
       );
-      setHeartedIds((prev) => {
-        const next = new Set(prev);
-        hearted.forEach((id) => next.add(id));
-        return next;
-      });
+      const heartedSet = new Set(heartedIds);
+      const stamped = result.posts.map((p) => ({ ...p, hearted: heartedSet.has(p.id) }));
+
+      setPosts((prev) => mergePosts(prev, stamped));
+      setPage(result.page);
+      setHasMore(result.hasMore);
     } catch {
       toast({ title: "Could not load more reflections", variant: "error" });
     } finally {
@@ -149,15 +145,15 @@ export default function CommunityFeed({
     try {
       const tag = filter === "all" ? undefined : filter;
       const result = await getCommunityFeed(1, tag, supabase);
-      setPosts(result.posts);
-      setHasMore(result.hasMore);
 
-      const hearted = await getUserHeartedPostIds(
+      const heartedIds = await getUserHeartedPostIds(
         userId,
         result.posts.map((p) => p.id),
         supabase
       );
-      setHeartedIds(new Set(hearted));
+      const heartedSet = new Set(heartedIds);
+      setPosts(result.posts.map((p) => ({ ...p, hearted: heartedSet.has(p.id) })));
+      setHasMore(result.hasMore);
     } catch {
       toast({ title: "Could not refresh feed", variant: "error" });
     } finally {
@@ -172,7 +168,8 @@ export default function CommunityFeed({
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "community_feed" },
         (payload) => {
-          const post = payload.new as CommunityFeedPost;
+          // New post from Realtime — user hasn't hearted it yet
+          const post: CommunityFeedPost = { ...(payload.new as CommunityFeedPost), hearted: false };
           if (!post.is_approved) return;
           if (!matchesFilter(post, filter)) return;
 
@@ -187,11 +184,13 @@ export default function CommunityFeed({
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "community_feed" },
         (payload) => {
-          const updated = payload.new as CommunityFeedPost;
+          const incoming = payload.new as CommunityFeedPost;
           const previous = payload.old as Partial<CommunityFeedPost>;
 
-          if (updated.is_approved && previous.is_approved === false) {
-            if (!matchesFilter(updated, filter)) return;
+          if (incoming.is_approved && previous.is_approved === false) {
+            if (!matchesFilter(incoming, filter)) return;
+            // Brand-new-to-feed post — preserve hearted: false
+            const updated: CommunityFeedPost = { ...incoming, hearted: false };
             setPendingPosts((prev) => {
               if (prev.some((p) => p.id === updated.id)) return prev;
               return [updated, ...prev];
@@ -200,18 +199,23 @@ export default function CommunityFeed({
             return;
           }
 
-          if (!updated.is_approved) return;
+          if (!incoming.is_approved) return;
 
+          // Merge DB update but preserve the local hearted state
           setPosts((prev) => {
-            const exists = prev.some((p) => p.id === updated.id);
-            if (!exists && matchesFilter(updated, filter)) {
-              return [updated, ...prev];
+            const exists = prev.some((p) => p.id === incoming.id);
+            if (!exists && matchesFilter(incoming, filter)) {
+              return [{ ...incoming, hearted: false }, ...prev];
             }
-            return prev.map((p) => (p.id === updated.id ? { ...p, ...updated } : p));
+            return prev.map((p) =>
+              p.id === incoming.id ? { ...p, ...incoming, hearted: p.hearted } : p
+            );
           });
 
           setPendingPosts((prev) =>
-            prev.map((p) => (p.id === updated.id ? { ...p, ...updated } : p))
+            prev.map((p) =>
+              p.id === incoming.id ? { ...p, ...incoming, hearted: p.hearted } : p
+            )
           );
         }
       )
@@ -253,15 +257,15 @@ export default function CommunityFeed({
       try {
         const tag = next === "all" ? undefined : next;
         const result = await getCommunityFeed(1, tag, supabase);
-        setPosts(result.posts);
-        setHasMore(result.hasMore);
 
-        const hearted = await getUserHeartedPostIds(
+        const heartedIds = await getUserHeartedPostIds(
           userId,
           result.posts.map((p) => p.id),
           supabase
         );
-        setHeartedIds(new Set(hearted));
+        const heartedSet = new Set(heartedIds);
+        setPosts(result.posts.map((p) => ({ ...p, hearted: heartedSet.has(p.id) })));
+        setHasMore(result.hasMore);
       } catch {
         toast({ title: "Could not filter reflections", variant: "error" });
       }
@@ -271,45 +275,49 @@ export default function CommunityFeed({
 
   const handleToggleHeart = useCallback(
     async (postId: string) => {
-      const wasHearted = heartedIds.has(postId);
       const current = posts.find((p) => p.id === postId);
       if (!current) return;
 
+      const wasHearted = current.hearted ?? false;
+
+      // Optimistic update — hearted and count flip instantly
       setHeartLoadingId(postId);
-      setHeartedIds((prev) => {
-        const next = new Set(prev);
-        if (wasHearted) next.delete(postId);
-        else next.add(postId);
-        return next;
-      });
       setPosts((prev) =>
         prev.map((p) =>
           p.id === postId
-            ? { ...p, hearts_count: Math.max(0, p.hearts_count + (wasHearted ? -1 : 1)) }
+            ? {
+                ...p,
+                hearted: !wasHearted,
+                hearts_count: Math.max(0, p.hearts_count + (wasHearted ? -1 : 1)),
+              }
             : p
         )
       );
 
       try {
-        const { post: updated, hearted } = await togglePostHeart(userId, postId, supabase);
-        setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
-        setHeartedIds((prev) => {
-          const next = new Set(prev);
-          if (hearted) next.add(postId);
-          else next.delete(postId);
-          return next;
+        // Secure atomic RPC — DB function is the only path that may touch hearts_count
+        const { data, error } = await supabase.rpc("toggle_community_heart", {
+          p_post_id: postId,
         });
-      } catch {
-        setHeartedIds((prev) => {
-          const next = new Set(prev);
-          if (wasHearted) next.add(postId);
-          else next.delete(postId);
-          return next;
-        });
+
+        if (error) throw error;
+
+        const result = data as { hearts_count: number; hearted: boolean };
+
+        // Replace optimistic values with ground-truth from DB
         setPosts((prev) =>
           prev.map((p) =>
             p.id === postId
-              ? { ...p, hearts_count: current.hearts_count }
+              ? { ...p, hearts_count: result.hearts_count, hearted: result.hearted }
+              : p
+          )
+        );
+      } catch {
+        // Roll back to the pre-tap state
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? { ...p, hearted: wasHearted, hearts_count: current.hearts_count }
               : p
           )
         );
@@ -318,7 +326,7 @@ export default function CommunityFeed({
         setHeartLoadingId(null);
       }
     },
-    [heartedIds, posts, supabase, toast, userId]
+    [posts, supabase, toast]
   );
 
   return (
@@ -454,7 +462,6 @@ export default function CommunityFeed({
               key={post.id}
               post={post}
               surahName={surahNames[post.surah_num] ?? `Surah ${post.surah_num}`}
-              isHearted={heartedIds.has(post.id)}
               isNew={newPostIds.has(post.id)}
               languageFilter={languageFilter}
               onToggleHeart={(id) => void handleToggleHeart(id)}

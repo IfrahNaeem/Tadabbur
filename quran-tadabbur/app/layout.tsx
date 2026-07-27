@@ -42,7 +42,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="ar"
+      lang="en"
       dir="ltr"
       className={`${inter.variable} ${amiriQuran.variable} ${notoNaskhArabic.variable} ${notoNastaliqUrdu.variable}`}
     >

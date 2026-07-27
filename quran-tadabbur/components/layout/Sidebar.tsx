@@ -52,8 +52,8 @@ export default function Sidebar({ userId, profile }: SidebarProps) {
         setVerseOfDay({
           surah,
           ayah,
-          text: v.text,
-          translation: v.translation,
+          text: v.arabic,
+          translation: v.english,
         })
       )
       .catch(() => null);

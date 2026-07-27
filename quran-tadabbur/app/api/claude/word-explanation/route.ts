@@ -1,5 +1,6 @@
 import { createWordExplanationStream } from "@/lib/claude";
-import { handleRouteError, jsonError, requireAuth } from "@/lib/api/auth";
+import { handleRouteError, jsonError, requireAuth, requireClaudeKey } from "@/lib/api/auth";
+import { sanitizeWord } from "@/lib/sanitize";
 import {
   claudeRateLimitPlainResponse,
   reserveClaudeQuota,
@@ -15,6 +16,9 @@ export const maxDuration = 60;
 const ENDPOINT = "word-explanation";
 
 export async function POST(request: Request) {
+  const claudeGuard = requireClaudeKey();
+  if (claudeGuard) return claudeGuard;
+
   const auth = await requireAuth();
   if (!auth.ok) return auth.response;
 
@@ -44,7 +48,9 @@ export async function POST(request: Request) {
       return jsonError("Invalid surah or ayah number", 400);
     }
 
-    const cached = await getCachedWordExplanation(supabase, word, surahNum, ayahNum);
+    const safeWord = sanitizeWord(word);
+
+    const cached = await getCachedWordExplanation(supabase, safeWord, surahNum, ayahNum);
     if (cached) {
       return streamResponse(createTextStream(cached), { "X-Cache": "HIT" });
     }
@@ -54,11 +60,11 @@ export async function POST(request: Request) {
       return claudeRateLimitPlainResponse(quota);
     }
 
-    const anthropicStream = createWordExplanationStream(word, surahNum, ayahNum, context);
+    const anthropicStream = createWordExplanationStream(safeWord, surahNum, ayahNum, context);
 
     const textStream = createTextStream(iterateAnthropicText(anthropicStream), async (fullText) => {
       if (fullText.trim()) {
-        await saveWordExplanation(supabase, word, surahNum, ayahNum, fullText);
+        await saveWordExplanation(supabase, safeWord, surahNum, ayahNum, fullText);
       }
     });
 

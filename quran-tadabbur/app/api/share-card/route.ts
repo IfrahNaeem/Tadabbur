@@ -4,14 +4,20 @@ import {
   createShareCardImageResponse,
   type ShareCardFormat,
 } from "@/lib/shareCardImage";
+import { requireAuth, jsonError } from "@/lib/api/auth";
 
 export const runtime = "edge";
+
+const MAX_TEXT_LEN = 1000;
 
 function isValidFormat(value: unknown): value is ShareCardFormat {
   return value === "square" || value === "story";
 }
 
 export async function POST(request: Request) {
+  const auth = await requireAuth();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const {
@@ -31,33 +37,32 @@ export async function POST(request: Request) {
       typeof translation !== "string" ||
       typeof surahName !== "string"
     ) {
-      return NextResponse.json(
-        {
-          error:
-            "Invalid request body: surahNum, ayahNum, arabic, translation, and surahName are required",
-        },
-        { status: 400 }
+      return jsonError(
+        "Invalid request body: surahNum, ayahNum, arabic, translation, and surahName are required",
+        400
       );
     }
 
     if (!isValidFormat(format)) {
-      return NextResponse.json(
-        { error: 'Invalid format: use "square" or "story"' },
-        { status: 400 }
-      );
+      return jsonError('Invalid format: use "square" or "story"', 400);
     }
 
     if (surahNum < 1 || surahNum > 114 || ayahNum < 1) {
-      return NextResponse.json({ error: "Invalid surah or ayah number" }, { status: 400 });
+      return jsonError("Invalid surah or ayah number", 400);
     }
 
     if (!arabic.trim() || !translation.trim() || !surahName.trim()) {
-      return NextResponse.json({ error: "Verse text and surah name cannot be empty" }, { status: 400 });
+      return jsonError("Verse text and surah name cannot be empty", 400);
     }
+
+    // Enforce length caps to prevent oversized image generation
+    const safeArabic = arabic.trim().slice(0, MAX_TEXT_LEN);
+    const safeTranslation = translation.trim().slice(0, MAX_TEXT_LEN);
+    const safeSurahName = surahName.trim().slice(0, 100);
 
     let resolvedArabicName =
       typeof surahNameArabic === "string" && surahNameArabic.trim()
-        ? surahNameArabic.trim()
+        ? surahNameArabic.trim().slice(0, 100)
         : undefined;
 
     if (!resolvedArabicName) {
@@ -65,7 +70,7 @@ export async function POST(request: Request) {
         const surah = await getSurah(surahNum);
         resolvedArabicName = surah.name;
       } catch {
-        resolvedArabicName = surahName;
+        resolvedArabicName = safeSurahName;
       }
     }
 
@@ -75,9 +80,9 @@ export async function POST(request: Request) {
       {
         surahNum,
         ayahNum,
-        arabic: arabic.trim(),
-        translation: translation.trim(),
-        surahName: surahName.trim(),
+        arabic: safeArabic,
+        translation: safeTranslation,
+        surahName: safeSurahName,
         surahNameArabic: resolvedArabicName,
       },
       format,
@@ -95,9 +100,7 @@ export async function POST(request: Request) {
         "Cache-Control": "public, max-age=3600",
       },
     });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to generate share card";
-    return NextResponse.json({ error: message }, { status: 500 });
+  } catch {
+    return jsonError("Failed to generate share card", 500);
   }
 }

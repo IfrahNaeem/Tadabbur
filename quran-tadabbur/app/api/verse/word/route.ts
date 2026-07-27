@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getWordMeanings } from "@/lib/claude";
-import { handleRouteError, jsonError, requireAuth } from "@/lib/api/auth";
+import { handleRouteError, jsonError, requireAuth, requireClaudeKey } from "@/lib/api/auth";
+import { sanitizeWord } from "@/lib/sanitize";
 import {
   claudeRateLimitResponse,
   reserveClaudeQuota,
@@ -9,6 +10,9 @@ import {
 const ENDPOINT = "word";
 
 export async function POST(request: Request) {
+  const claudeGuard = requireClaudeKey();
+  if (claudeGuard) return claudeGuard;
+
   const auth = await requireAuth();
   if (!auth.ok) return auth.response;
 
@@ -27,13 +31,15 @@ export async function POST(request: Request) {
       return jsonError("Invalid request body", 400);
     }
 
+    const safeWord = sanitizeWord(word);
+
     const quota = await reserveClaudeQuota(supabase, user.id, ENDPOINT);
     if (!quota.allowed) {
       return claudeRateLimitResponse(quota);
     }
 
     const meanings = await getWordMeanings(
-      word,
+      safeWord,
       surahNum,
       ayahNum,
       context,

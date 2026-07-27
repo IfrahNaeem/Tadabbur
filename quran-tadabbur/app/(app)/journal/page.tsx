@@ -14,15 +14,11 @@ export default async function JournalPage() {
     redirect("/login?next=/journal");
   }
 
-  const { data: notes, error } = await supabase
+  const { data: notes } = await supabase
     .from("tadabbur_notes")
     .select("*")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("Notes fetched:", notes, "Error:", error);
-  }
 
   const [surahs, profile] = await Promise.all([
     getAllSurahs(),
@@ -47,7 +43,7 @@ export default async function JournalPage() {
     <JournalView
       userId={user.id}
       initialNotes={notes ?? []}
-      fetchError={error?.message ?? null}
+      fetchError={null}
       surahNames={surahNames}
       surahs={surahs}
       streak={profile.streak ?? 0}

@@ -66,6 +66,8 @@ export async function createTasbeeh(
   return unwrap(data, error);
 }
 
+const MAX_TASBEEH_COUNT = 100_000;
+
 export async function updateTasbeehProgress(
   supabase: TypedSupabaseClient,
   tasbeehId: string,
@@ -75,6 +77,9 @@ export async function updateTasbeehProgress(
 ): Promise<Tasbeeh> {
   const date = todayDateString();
 
+  // Clamp to safe range — prevents inflated stats via API manipulation
+  const safeCount = Math.min(Math.max(0, Math.floor(currentCount)), MAX_TASBEEH_COUNT);
+
   const { data: existing } = await supabase
     .from("tasbeeh")
     .select("total_lifetime, current_count")
@@ -83,12 +88,12 @@ export async function updateTasbeehProgress(
     .single();
 
   const prev = existing?.current_count ?? 0;
-  const delta = Math.max(0, currentCount - prev);
+  const delta = Math.max(0, safeCount - prev);
 
   const { data, error } = await supabase
     .from("tasbeeh")
     .update({
-      current_count: currentCount,
+      current_count: safeCount,
       completed,
       total_lifetime: (existing?.total_lifetime ?? 0) + delta,
     })
@@ -103,7 +108,7 @@ export async function updateTasbeehProgress(
     {
       user_id: userId,
       tasbeeh_id: tasbeehId,
-      count: currentCount,
+      count: safeCount,
       date,
     },
     { onConflict: "user_id,tasbeeh_id,date" }

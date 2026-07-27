@@ -123,7 +123,7 @@ function AyahRow({
                     letterSpacing: 0,
                   }}
                 >
-                  {ayah.text}{" "}
+                  {ayah.arabic}{" "}
                   <span className="ayah-end-marker" aria-label={`Ayah ${ayah.numberInSurah}`}>
                     <span className="ayah-end-symbol">۝</span>
                     <span className="ayah-end-num">{toArabicNumeral(ayah.numberInSurah)}</span>
@@ -144,23 +144,23 @@ function AyahRow({
               transition={{ duration: 0.25 }}
               className="space-y-3 pl-0 sm:pl-2 border-l-0 sm:border-l-2 border-gold/20"
             >
-              {displayPrefs.showEnglish && ayah.translation && (
+              {displayPrefs.showEnglish && ayah.english && (
                 <p className="text-sm sm:text-base text-navy-light leading-relaxed">
-                  {ayah.translation}
+                  {ayah.english}
                 </p>
               )}
 
-              {displayPrefs.showEnglish && displayPrefs.showUrdu && ayah.translation && ayah.urdu_translation && (
+              {displayPrefs.showEnglish && displayPrefs.showUrdu && ayah.english && ayah.urdu && (
                 <div className="h-px bg-gold/30 w-full max-w-md" />
               )}
 
-              {displayPrefs.showUrdu && ayah.urdu_translation && (
+              {displayPrefs.showUrdu && ayah.urdu && (
                 <p className="urdu-nastaliq text-navy" dir="rtl" lang="ur">
-                  {ayah.urdu_translation}
+                  {ayah.urdu}
                 </p>
               )}
 
-              {displayPrefs.showUrdu && !ayah.urdu_translation && (
+              {displayPrefs.showUrdu && !ayah.urdu && (
                 <p className="text-sm text-navy-light">Urdu translation unavailable.</p>
               )}
             </motion.div>
@@ -533,8 +533,8 @@ export default function SurahReader({
                   <TadabburEditor
                     surahNum={surah.number}
                     ayahNum={editorAyah}
-                    ayahTranslation={editorAyahData.translation}
-                    ayahUrduTranslation={editorAyahData.urdu_translation}
+                    ayahTranslation={editorAyahData.english}
+                    ayahUrduTranslation={editorAyahData.urdu}
                     existingNote={notesByAyah[editorAyah]}
                     onSave={handleNoteSave}
                     onClose={() => setEditorAyah(null)}

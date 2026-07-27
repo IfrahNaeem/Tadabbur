@@ -236,12 +236,15 @@ export async function updateNote(
   supabase: TypedSupabaseClient,
   id: string,
   updates: TadabburNoteUpdate,
-  userId?: string
+  userId: string
 ): Promise<TadabburNote> {
-  let query = supabase.from("tadabbur_notes").update(updates).eq("id", id);
-  if (userId) query = query.eq("user_id", userId);
-
-  const { data, error } = await query.select().single();
+  const { data, error } = await supabase
+    .from("tadabbur_notes")
+    .update(updates)
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select()
+    .single();
 
   return unwrap(data, error, "Failed to update tadabbur note");
 }
@@ -249,25 +252,29 @@ export async function updateNote(
 export async function deleteNote(
   supabase: TypedSupabaseClient,
   id: string,
-  userId?: string
+  userId: string
 ): Promise<void> {
   await removeFromCommunityFeed(supabase, id);
 
-  let query = supabase.from("tadabbur_notes").delete().eq("id", id);
-  if (userId) query = query.eq("user_id", userId);
+  const { error } = await supabase
+    .from("tadabbur_notes")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId);
 
-  const { error } = await query;
   if (error) throw new SupabaseAppError(error.message, error.code);
 }
 
 export async function shareNote(
   supabase: TypedSupabaseClient,
-  id: string
+  id: string,
+  userId: string
 ): Promise<TadabburNote> {
   const { error: fetchError } = await supabase
     .from("tadabbur_notes")
     .select("id")
     .eq("id", id)
+    .eq("user_id", userId)
     .single();
 
   if (fetchError) throw new SupabaseAppError(fetchError.message, fetchError.code);
@@ -276,6 +283,7 @@ export async function shareNote(
     .from("tadabbur_notes")
     .update({ is_shared: true })
     .eq("id", id)
+    .eq("user_id", userId)
     .select()
     .single();
 
@@ -304,6 +312,9 @@ export async function unshareNote(
   return note;
 }
 
+const SHARE_RATE_LIMIT = 10;
+const SHARE_RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+
 export async function toggleNoteSharing(
   supabase: TypedSupabaseClient,
   userId: string,
@@ -322,6 +333,22 @@ export async function toggleNoteSharing(
 
   if (note.is_shared) {
     return unshareNote(supabase, noteId, userId);
+  }
+
+  // Rate-limit sharing: max 10 new shares per user per hour
+  const since = new Date(Date.now() - SHARE_RATE_WINDOW_MS).toISOString();
+  const { count } = await supabase
+    .from("tadabbur_notes")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("is_shared", true)
+    .gte("updated_at", since);
+
+  if ((count ?? 0) >= SHARE_RATE_LIMIT) {
+    throw new SupabaseAppError(
+      `You can share at most ${SHARE_RATE_LIMIT} reflections per hour. Please try again later.`,
+      "RATE_LIMITED"
+    );
   }
 
   return shareNoteForUser(supabase, noteId, userId);
@@ -749,9 +776,12 @@ export async function getCommunityFeed(
   const from = (safePage - 1) * COMMUNITY_PAGE_SIZE;
   const to = from + COMMUNITY_PAGE_SIZE - 1;
 
+  const FEED_COLUMNS =
+    "id, tadabbur_id, surah_num, ayah_num, content_preview, urdu_content, language, tag, hearts_count, is_approved, created_at";
+
   let query = supabase
     .from("community_feed")
-    .select("*", { count: "exact" })
+    .select(FEED_COLUMNS, { count: "exact" })
     .eq("is_approved", true)
     .order("created_at", { ascending: false })
     .range(from, to);
@@ -772,28 +802,6 @@ export async function getCommunityFeed(
     pageSize: COMMUNITY_PAGE_SIZE,
     hasMore: from + COMMUNITY_PAGE_SIZE < total,
   };
-}
-
-export async function heartPost(
-  supabase: TypedSupabaseClient,
-  postId: string
-): Promise<CommunityFeedPost> {
-  const { data: existing, error: fetchError } = await supabase
-    .from("community_feed")
-    .select("*")
-    .eq("id", postId)
-    .single();
-
-  const post = unwrap(existing, fetchError, "Community post not found");
-
-  const { data, error } = await supabase
-    .from("community_feed")
-    .update({ hearts_count: post.hearts_count + 1 })
-    .eq("id", postId)
-    .select()
-    .single();
-
-  return unwrap(data, error, "Failed to heart post");
 }
 
 export async function getCommunityReflectingTodayCount(
@@ -829,65 +837,6 @@ export async function getUserHeartedPostIds(
   const { data, error } = await query;
   if (error) throw new SupabaseAppError(error.message, error.code);
   return (data ?? []).map((row) => row.post_id);
-}
-
-export async function togglePostHeart(
-  supabase: TypedSupabaseClient,
-  userId: string,
-  postId: string
-): Promise<{ post: CommunityFeedPost; hearted: boolean }> {
-  const { data: existingHeart, error: heartError } = await supabase
-    .from("community_hearts")
-    .select("post_id")
-    .eq("user_id", userId)
-    .eq("post_id", postId)
-    .maybeSingle();
-
-  if (heartError) throw new SupabaseAppError(heartError.message, heartError.code);
-
-  const { data: existingPost, error: fetchError } = await supabase
-    .from("community_feed")
-    .select("*")
-    .eq("id", postId)
-    .eq("is_approved", true)
-    .single();
-
-  const post = unwrap(existingPost, fetchError, "Community post not found");
-
-  if (existingHeart) {
-    const { error: deleteError } = await supabase
-      .from("community_hearts")
-      .delete()
-      .eq("user_id", userId)
-      .eq("post_id", postId);
-
-    if (deleteError) throw new SupabaseAppError(deleteError.message, deleteError.code);
-
-    const newCount = Math.max(0, post.hearts_count - 1);
-    const { data, error } = await supabase
-      .from("community_feed")
-      .update({ hearts_count: newCount })
-      .eq("id", postId)
-      .select()
-      .single();
-
-    return { post: unwrap(data, error, "Failed to update heart count"), hearted: false };
-  }
-
-  const { error: insertError } = await supabase
-    .from("community_hearts")
-    .insert({ user_id: userId, post_id: postId });
-
-  if (insertError) throw new SupabaseAppError(insertError.message, insertError.code);
-
-  const { data, error } = await supabase
-    .from("community_feed")
-    .update({ hearts_count: post.hearts_count + 1 })
-    .eq("id", postId)
-    .select()
-    .single();
-
-  return { post: unwrap(data, error, "Failed to update heart count"), hearted: true };
 }
 
 // ---------------------------------------------------------------------------
@@ -1330,7 +1279,7 @@ export async function saveTadabburClaudeResponse(
   const target = matching ?? notes[0];
 
   if (target) {
-    return updateNote(supabase, target.id, { claude_response: claudeResponse });
+    return updateNote(supabase, target.id, { claude_response: claudeResponse }, userId);
   }
 
   return createNote(supabase, {

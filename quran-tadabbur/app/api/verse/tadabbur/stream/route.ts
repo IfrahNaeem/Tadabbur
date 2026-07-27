@@ -1,13 +1,17 @@
 import { createTadabburResponseStream } from "@/lib/claude";
-import { handleRouteError, jsonError, requireAuth } from "@/lib/api/auth";
+import { handleRouteError, jsonError, requireAuth, requireClaudeKey } from "@/lib/api/auth";
 import {
   claudeRateLimitPlainResponse,
   reserveClaudeQuota,
 } from "@/lib/api/rateLimit";
+import { sanitizeForClaude, MAX_NOTE_LENGTH } from "@/lib/sanitize";
 
 const ENDPOINT = "tadabbur-stream";
 
 export async function POST(request: Request) {
+  const claudeGuard = requireClaudeKey();
+  if (claudeGuard) return claudeGuard;
+
   const auth = await requireAuth();
   if (!auth.ok) return auth.response;
 
@@ -30,6 +34,12 @@ export async function POST(request: Request) {
       return jsonError("Reflection cannot be empty", 400);
     }
 
+    if (userNote.length > MAX_NOTE_LENGTH) {
+      return jsonError(`Reflection must be ${MAX_NOTE_LENGTH} characters or fewer`, 400);
+    }
+
+    const claudeNote = sanitizeForClaude(userNote);
+
     const quota = await reserveClaudeQuota(supabase, user.id, ENDPOINT);
     if (!quota.allowed) {
       return claudeRateLimitPlainResponse(quota);
@@ -39,7 +49,7 @@ export async function POST(request: Request) {
       surahNum,
       ayahNum,
       translation,
-      userNote,
+      claudeNote,
       typeof noteLanguage === "string" ? noteLanguage : undefined
     );
     const encoder = new TextEncoder();

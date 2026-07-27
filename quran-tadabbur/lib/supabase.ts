@@ -99,24 +99,25 @@ export async function getAllNotesByUser(userId: string, client?: TypedSupabaseCl
 export async function updateNote(
   id: string,
   updates: import("@/types").TadabburNoteUpdate,
+  userId: string,
   client?: TypedSupabaseClient
 ) {
   const supabase = client ?? createBrowserSupabaseClient();
-  return queries.updateNote(supabase, id, updates);
+  return queries.updateNote(supabase, id, updates, userId);
 }
 
 export async function deleteNote(
   id: string,
-  userId?: string,
+  userId: string,
   client?: TypedSupabaseClient
 ) {
   const supabase = client ?? createBrowserSupabaseClient();
   return queries.deleteNote(supabase, id, userId);
 }
 
-export async function shareNote(id: string, client?: TypedSupabaseClient) {
+export async function shareNote(id: string, userId: string, client?: TypedSupabaseClient) {
   const supabase = client ?? createBrowserSupabaseClient();
-  return queries.shareNote(supabase, id);
+  return queries.shareNote(supabase, id, userId);
 }
 
 export async function unshareNote(
@@ -220,20 +221,6 @@ export async function getCommunityFeed(
 ) {
   const supabase = client ?? createBrowserSupabaseClient();
   return queries.getCommunityFeed(supabase, page, tag);
-}
-
-export async function heartPost(postId: string, client?: TypedSupabaseClient) {
-  const supabase = client ?? createBrowserSupabaseClient();
-  return queries.heartPost(supabase, postId);
-}
-
-export async function togglePostHeart(
-  userId: string,
-  postId: string,
-  client?: TypedSupabaseClient
-) {
-  const supabase = client ?? createBrowserSupabaseClient();
-  return queries.togglePostHeart(supabase, userId, postId);
 }
 
 export async function getUserHeartedPostIds(

@@ -337,11 +337,30 @@ export function countFullyReadSurahsFromLogs(
   return count;
 }
 
+const MAX_PAST_DAYS = 7;
+
 export async function logReading(
   supabase: TypedSupabaseClient,
   row: PhysicalReadingLogInsert
 ): Promise<PhysicalReadingLog> {
   const readDate = row.read_date ?? todayDateString();
+
+  // Validate read_date: must not be in the future or more than 7 days ago
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const minDate = new Date(today);
+  minDate.setDate(today.getDate() - MAX_PAST_DAYS);
+  const logDate = new Date(readDate);
+  if (logDate > today) {
+    throw new SupabaseAppError("read_date cannot be in the future", "INVALID_DATE");
+  }
+  if (logDate < minDate) {
+    throw new SupabaseAppError(
+      `read_date cannot be more than ${MAX_PAST_DAYS} days in the past`,
+      "INVALID_DATE"
+    );
+  }
+
   const totalAyahs = row.total_ayahs_read ?? ayahsInRange(row.from_ayah, row.to_ayah);
 
   const { data, error } = await supabase

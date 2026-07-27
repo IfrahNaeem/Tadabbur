@@ -43,9 +43,9 @@ export default async function OgImage({
 
   const surah = surahs.find((s) => s.number === surahNum);
   const surahName = surah?.englishName ?? `Surah ${surahNum}`;
-  const arabic = ayah?.text ?? "";
+  const arabic = ayah?.arabic ?? "";
   const translation =
-    ayah?.translation?.slice(0, 220) ?? "Deep Quran reflection";
+    ayah?.english?.slice(0, 220) ?? "Deep Quran reflection";
 
   return new ImageResponse(
     (
@@ -94,7 +94,7 @@ export default async function OgImage({
             }}
           >
             {translation}
-            {ayah && ayah.translation.length > 220 ? "…" : ""}
+            {ayah && ayah.english.length > 220 ? "…" : ""}
           </p>
         </div>
         <div

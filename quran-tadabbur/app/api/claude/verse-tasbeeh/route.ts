@@ -4,6 +4,7 @@ import {
   handleRouteError,
   jsonError,
   requireAuth,
+  requireClaudeKey,
 } from "@/lib/api/auth";
 import {
   claudeRateLimitResponse,
@@ -15,6 +16,9 @@ export const maxDuration = 60;
 const ENDPOINT = "verse-tasbeeh";
 
 export async function POST(request: Request) {
+  const claudeGuard = requireClaudeKey();
+  if (claudeGuard) return claudeGuard;
+
   const auth = await requireAuth();
   if (!auth.ok) return auth.response;
 

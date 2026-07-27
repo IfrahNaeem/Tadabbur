@@ -11,6 +11,11 @@ const PROTECTED_PREFIXES = [
   "/vocabulary",
   "/progress",
   "/community",
+  "/reading",
+  "/adhkar",
+  "/tasbeeh",
+  "/namaz",
+  "/settings",
 ];
 
 function isProtectedPath(pathname: string): boolean {

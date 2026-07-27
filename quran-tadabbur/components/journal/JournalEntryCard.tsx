@@ -65,8 +65,8 @@ export default function JournalEntryCard({
     getAyah(note.surah_num, note.ayah_num)
       .then((ayah) => {
         if (!cancelled) {
-          setArabic(ayah.text);
-          setTranslation(ayah.translation);
+          setArabic(ayah.arabic);
+          setTranslation(ayah.english);
         }
       })
       .catch(() => {});

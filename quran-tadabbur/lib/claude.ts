@@ -1,3 +1,5 @@
+import "server-only";
+
 import Anthropic from "@anthropic-ai/sdk";
 import type { CrossReference, CrossReferenceConnectionType, TadabburNote } from "@/types";
 import {
@@ -124,7 +126,6 @@ export function parseClaudeJSON(rawText: string): Record<string, unknown> | null
   const fixedQuotes = tryParse(cleaned);
   if (fixedQuotes) return fixedQuotes;
 
-  console.error("JSON parse failed after cleanup:", text.slice(0, 200));
   return null;
 }
 
@@ -649,8 +650,7 @@ export async function getWordMeanings(
       return getDefaultWordData(word, transliteration);
     }
     return validateWordMeanings(parsed);
-  } catch (error) {
-    console.error("getWordMeanings failed:", error);
+  } catch {
     return getDefaultWordData(word, transliteration);
   }
 }
@@ -703,8 +703,7 @@ export async function summariseCommentary(
 // ---------------------------------------------------------------------------
 
 export async function getWeeklyTadabburReport(
-  notes: TadabburNote[],
-  userName: string
+  notes: TadabburNote[]
 ): Promise<WeeklyTadabburReport> {
   if (notes.length === 0) {
     throw new ClaudeError("Cannot generate a weekly report with no tadabbur notes");
@@ -718,7 +717,7 @@ export async function getWeeklyTadabburReport(
     .join("\n");
 
   const user =
-    `Here are ${userName}'s tadabbur reflections from this week:\n` +
+    `Here are a user's tadabbur reflections from this week:\n` +
     `${notesBlock}\n\n` +
     `Generate a weekly growth report with:\n` +
     `- A 2 sentence summary of their week's spiritual journey\n` +

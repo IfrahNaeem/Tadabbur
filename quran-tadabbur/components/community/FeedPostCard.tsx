@@ -24,7 +24,6 @@ import Card from "@/components/ui/Card";
 interface FeedPostCardProps {
   post: CommunityFeedPost;
   surahName: string;
-  isHearted: boolean;
   isNew?: boolean;
   languageFilter?: LanguageFilter;
   onToggleHeart: (postId: string) => void;
@@ -34,12 +33,12 @@ interface FeedPostCardProps {
 export default function FeedPostCard({
   post,
   surahName,
-  isHearted,
   isNew = false,
   languageFilter = "all",
   onToggleHeart,
   heartLoading = false,
 }: FeedPostCardProps) {
+  const isHearted = post.hearted ?? false;
   const [expanded, setExpanded] = useState(false);
   const [arabicSnippet, setArabicSnippet] = useState<string | null>(null);
 
@@ -72,7 +71,7 @@ export default function FeedPostCard({
     getAyah(post.surah_num, post.ayah_num)
       .then((ayah) => {
         if (!cancelled) {
-          setArabicSnippet(extractArabicSnippet(ayah.text));
+          setArabicSnippet(extractArabicSnippet(ayah.arabic));
         }
       })
       .catch(() => {

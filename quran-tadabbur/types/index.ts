@@ -48,10 +48,9 @@ export interface Surah {
 /** Single verse / ayah */
 export interface Ayah {
   number: number;
-  text: string;
-  translation: string;
-  urdu_translation: string;
-  urdu_font: string;
+  arabic: string;
+  english: string;
+  urdu: string;
   transliteration: string;
   numberInSurah: number;
   juz: number;
@@ -122,6 +121,8 @@ export type CommunityFeedPost = {
   hearts_count: number;
   is_approved: boolean;
   created_at: string;
+  /** Client-side field — not stored in the DB. True when the current user has hearted this post. */
+  hearted?: boolean;
 };
 
 /** @deprecated Use CommunityFeedPost */
@@ -923,6 +924,10 @@ export type Database = {
     Functions: {
       consume_claude_quota: {
         Args: { p_endpoint: string; p_daily_limit: number | null };
+        Returns: Json;
+      };
+      toggle_community_heart: {
+        Args: { p_post_id: string };
         Returns: Json;
       };
     };

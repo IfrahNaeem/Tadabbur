@@ -96,7 +96,7 @@ export default async function VersePage({ params }: VersePageProps) {
       nextVerse={next}
       initialBookmarked={initialBookmarked}
       initialNotes={initialNotes}
-      initialTranslation={ayah.translation}
+      initialTranslation={ayah.english}
     />
   );
 }

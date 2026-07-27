@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCrossReferences } from "@/lib/claude";
-import { handleRouteError, jsonError, requireAuth } from "@/lib/api/auth";
+import { handleRouteError, jsonError, requireAuth, requireClaudeKey } from "@/lib/api/auth";
 import {
   claudeRateLimitResponse,
   reserveClaudeQuota,
@@ -15,6 +15,9 @@ import type { CrossReferenceInsert } from "@/types";
 const ENDPOINT = "cross-references";
 
 export async function POST(request: Request) {
+  const claudeGuard = requireClaudeKey();
+  if (claudeGuard) return claudeGuard;
+
   const auth = await requireAuth();
   if (!auth.ok) return auth.response;
 

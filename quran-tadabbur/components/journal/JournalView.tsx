@@ -183,8 +183,8 @@ export default function JournalView({
       openEditor({
         surahNum: note.surah_num,
         ayahNum: note.ayah_num,
-        translation: ayah.translation,
-        urduTranslation: ayah.urdu_translation,
+        translation: ayah.english,
+        urduTranslation: ayah.urdu,
         existingNote: note,
       });
     } catch {

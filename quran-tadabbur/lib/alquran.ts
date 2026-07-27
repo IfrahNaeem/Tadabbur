@@ -280,10 +280,9 @@ function mapToAyah(
 ): Ayah {
   return {
     number: arabic.number,
-    text: arabic.text,
-    translation: english.text,
-    urdu_translation: urdu.text,
-    urdu_font: "Noto Nastaliq Urdu",
+    arabic: arabic.text,
+    english: english.text,
+    urdu: urdu.text,
     transliteration: "",
     numberInSurah: arabic.numberInSurah,
     juz: arabic.juz ?? 1,
@@ -490,9 +489,9 @@ export async function enrichSearchMatches(
         const ayah = await getAyah(match.surah, match.ayah);
         return {
           ...match,
-          arabicText: ayah.text,
-          englishText: ayah.translation,
-          urduText: ayah.urdu_translation,
+          arabicText: ayah.arabic,
+          englishText: ayah.english,
+          urduText: ayah.urdu,
         };
       } catch {
         return {
@@ -553,10 +552,9 @@ export async function getJuz(number: number): Promise<JuzData> {
 
     const ayahs: Ayah[] = (data.ayahs ?? []).map((raw) => ({
       number: raw.number,
-      text: raw.text,
-      translation: "",
-      urdu_translation: "",
-      urdu_font: "Noto Nastaliq Urdu",
+      arabic: raw.text,
+      english: "",
+      urdu: "",
       transliteration: "",
       numberInSurah: raw.numberInSurah,
       juz: raw.juz ?? number,
