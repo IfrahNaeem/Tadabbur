@@ -31,9 +31,8 @@ const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
 });
 
 export const metadata: Metadata = {
-  title: "Tadabbur — Deep Quran Reflection",
-  description:
-    "Deep reflection and study of the Holy Quran through tadabbur, journaling, and community.",
+  title: "Quran Tadabbur",
+  description: "Deep Quran reflection app by VisionWithIfra",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -42,11 +41,15 @@ export const metadata: Metadata = {
   },
   icons: {
     apple: "/icons/icon-192x192.png",
+    icon: "/icons/icon-192x192.png",
   },
 };
 
 export const viewport = {
   themeColor: "#1B2A4A",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
 };
 
 export default function RootLayout({
@@ -63,6 +66,7 @@ export default function RootLayout({
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#1B2A4A" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta
           name="apple-mobile-web-app-status-bar-style"
@@ -70,6 +74,8 @@ export default function RootLayout({
         />
         <meta name="apple-mobile-web-app-title" content="Tadabbur" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+        <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png" />
+        <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png" />
       </head>
       <body className="font-sans antialiased bg-cream text-navy min-h-screen">
         <RootShell>{children}</RootShell>

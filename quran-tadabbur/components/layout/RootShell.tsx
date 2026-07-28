@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
+import InstallPrompt from "@/components/pwa/InstallPrompt";
 import { TasbeehFabProvider } from "@/components/tasbeeh/TasbeehFabProvider";
 import { ToasterProvider } from "@/components/ui/Toaster";
 import AnnouncementBar, {
@@ -44,6 +45,7 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
         >
           {children}
         </div>
+        <InstallPrompt />
       </TasbeehFabProvider>
     </ToasterProvider>
   );
